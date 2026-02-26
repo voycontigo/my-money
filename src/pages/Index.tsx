@@ -1,12 +1,226 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from 'react';
+import { useFinanceStore } from '@/hooks/useFinanceStore';
+import { StatCard } from '@/components/StatCard';
+import { BebisDialog } from '@/components/BebisDialog';
+import { AccountingDialog } from '@/components/AccountingDialog';
+import { FixedExpensesDialog } from '@/components/FixedExpensesDialog';
+import { IncomeDialog } from '@/components/IncomeDialog';
+import { EditValueDialog } from '@/components/EditValueDialog';
+import { MonthlyChart } from '@/components/MonthlyChart';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  Wallet, Landmark, Baby, TrendingUp, TrendingDown, Receipt,
+  Clock, User, Calculator, CalendarPlus, Settings, Plus
+} from 'lucide-react';
 
 const Index = () => {
+  const store = useFinanceStore();
+  const [bebisOpen, setBebisOpen] = useState(false);
+  const [accountingOpen, setAccountingOpen] = useState(false);
+  const [fixedOpen, setFixedOpen] = useState(false);
+  const [incomeOpen, setIncomeOpen] = useState(false);
+  const [editEfectivo, setEditEfectivo] = useState(false);
+  const [editCuenta, setEditCuenta] = useState(false);
+  const [editTono, setEditTono] = useState(false);
+  const [newMonthConfirm, setNewMonthConfirm] = useState(false);
+
+  const monthName = new Date(store.state.currentMonth + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b border-border px-4 py-5 sm:px-6">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-display font-bold tracking-tight">MisCuentas</h1>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">{monthName}</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setFixedOpen(true)}>
+              <Settings className="w-4 h-4 mr-1" /> Gastos fijos
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setNewMonthConfirm(true)}>
+              <CalendarPlus className="w-4 h-4 mr-1" /> Nuevo mes
+            </Button>
+            <Button size="sm" onClick={() => setAccountingOpen(true)}>
+              <Calculator className="w-4 h-4 mr-1" /> Hacer cuentas
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto px-4 py-6 sm:px-6 space-y-6">
+        {/* Primary stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatCard
+            label="Total"
+            value={store.total}
+            variant="positive"
+            icon={<TrendingUp className="w-4 h-4" />}
+            className="sm:col-span-1 card-glow"
+          />
+          <StatCard
+            label="Efectivo"
+            value={store.state.efectivo}
+            icon={<Wallet className="w-4 h-4" />}
+            onClick={() => setEditEfectivo(true)}
+          />
+          <StatCard
+            label="Cuenta"
+            value={store.state.cuenta}
+            icon={<Landmark className="w-4 h-4" />}
+            onClick={() => setEditCuenta(true)}
+          />
+        </div>
+
+        {/* Secondary stats */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <StatCard
+            label="Ingreso mensual"
+            value={store.ingresoMensual}
+            variant="positive"
+            icon={<TrendingUp className="w-4 h-4" />}
+            onClick={() => setIncomeOpen(true)}
+          />
+          <StatCard
+            label="Ahorro mensual"
+            value={store.ahorroMensual}
+            variant={store.ahorroMensual >= 0 ? 'positive' : 'negative'}
+            icon={store.ahorroMensual >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+          />
+          <StatCard
+            label="Gastos mensuales"
+            value={store.gastosMensuales}
+            variant="negative"
+            icon={<Receipt className="w-4 h-4" />}
+            onClick={() => setFixedOpen(true)}
+          />
+          <StatCard
+            label="Gastos restantes"
+            value={store.gastosRestantes}
+            variant="accent"
+            icon={<Clock className="w-4 h-4" />}
+          />
+        </div>
+
+        {/* Special cards: Bebis & Tono */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <StatCard
+            label="Bebis"
+            value={store.state.bebis}
+            variant="special"
+            icon={<Baby className="w-4 h-4" />}
+            onClick={() => setBebisOpen(true)}
+          />
+          <div className="rounded-xl bg-card p-5 card-elevated">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Tono</span>
+              <User className="w-4 h-4 text-muted-foreground" />
+            </div>
+            <div className="flex items-center gap-3">
+              <p
+                className="text-2xl font-display font-bold text-warning cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={() => setEditTono(true)}
+              >
+                {store.state.tono.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => store.addTonoAmount(50)}
+                className="text-xs border-warning/30 text-warning hover:bg-warning/10"
+              >
+                <Plus className="w-3 h-3 mr-1" /> 50€
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Chart */}
+        <MonthlyChart history={store.state.monthHistory} />
+      </main>
+
+      {/* Dialogs */}
+      <BebisDialog
+        open={bebisOpen}
+        onOpenChange={setBebisOpen}
+        bebis={store.state.bebis}
+        entries={store.state.bebisEntries}
+        onSetBebis={store.setBebis}
+        onAddEntry={store.addBebisEntry}
+      />
+      <AccountingDialog
+        open={accountingOpen}
+        onOpenChange={setAccountingOpen}
+        total={store.total}
+        entries={store.state.accountingEntries}
+        fixedExpenses={store.activeFixedExpenses}
+        onAddEntry={store.addAccountingEntry}
+        onRemoveEntry={store.removeAccountingEntry}
+      />
+      <FixedExpensesDialog
+        open={fixedOpen}
+        onOpenChange={setFixedOpen}
+        expenses={store.state.fixedExpenses}
+        onAdd={store.addFixedExpense}
+        onRemove={store.removeFixedExpense}
+        onUpdate={store.updateFixedExpense}
+      />
+      <IncomeDialog
+        open={incomeOpen}
+        onOpenChange={setIncomeOpen}
+        salario1={store.state.salario1}
+        salario2={store.state.salario2}
+        otrasPagas={store.state.otrasPagas}
+        onSave={(s1, s2, otras) => store.update({ salario1: s1, salario2: s2, otrasPagas: otras })}
+      />
+      <EditValueDialog
+        open={editEfectivo}
+        onOpenChange={setEditEfectivo}
+        title="Editar Efectivo"
+        value={store.state.efectivo}
+        onSave={(v) => store.update({ efectivo: v })}
+      />
+      <EditValueDialog
+        open={editCuenta}
+        onOpenChange={setEditCuenta}
+        title="Editar Cuenta"
+        value={store.state.cuenta}
+        onSave={(v) => store.update({ cuenta: v })}
+      />
+      <EditValueDialog
+        open={editTono}
+        onOpenChange={setEditTono}
+        title="Editar Tono"
+        value={store.state.tono}
+        onSave={(v) => store.setTono(v)}
+      />
+      <AlertDialog open={newMonthConfirm} onOpenChange={setNewMonthConfirm}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display">¿Iniciar nuevo mes?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Se guardará el total actual en el historial, se resetearán los movimientos y los gastos fijos volverán a "pendiente".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { store.newMonth(); setNewMonthConfirm(false); }}>
+              Confirmar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
