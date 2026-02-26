@@ -6,6 +6,7 @@ import { AccountingDialog } from '@/components/AccountingDialog';
 import { FixedExpensesDialog } from '@/components/FixedExpensesDialog';
 import { IncomeDialog } from '@/components/IncomeDialog';
 import { EditValueDialog } from '@/components/EditValueDialog';
+import { ExpenseHistoryDialog } from '@/components/ExpenseHistoryDialog';
 import { MonthlyChart } from '@/components/MonthlyChart';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,7 +21,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import {
   Wallet, Landmark, Baby, TrendingUp, TrendingDown, Receipt,
-  Clock, User, Calculator, CalendarPlus, Settings, Plus
+  Clock, User, Calculator, CalendarPlus, Settings, Plus, History
 } from 'lucide-react';
 
 const Index = () => {
@@ -32,6 +33,7 @@ const Index = () => {
   const [editEfectivo, setEditEfectivo] = useState(false);
   const [editCuenta, setEditCuenta] = useState(false);
   const [editTono, setEditTono] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [newMonthConfirm, setNewMonthConfirm] = useState(false);
 
   const monthName = new Date(store.state.currentMonth + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
@@ -46,6 +48,9 @@ const Index = () => {
             <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">{monthName}</p>
           </div>
           <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>
+              <History className="w-4 h-4 mr-1" /> Historial
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setFixedOpen(true)}>
               <Settings className="w-4 h-4 mr-1" /> Gastos fijos
             </Button>
@@ -204,6 +209,11 @@ const Index = () => {
         title="Editar Tono"
         value={store.state.tono}
         onSave={(v) => store.setTono(v)}
+      />
+      <ExpenseHistoryDialog
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        entries={store.state.allAccountingEntries}
       />
       <AlertDialog open={newMonthConfirm} onOpenChange={setNewMonthConfirm}>
         <AlertDialogContent className="bg-card border-border">

@@ -80,6 +80,7 @@ export function useFinanceStore() {
       const newState = {
         ...prev,
         accountingEntries: [...prev.accountingEntries, newEntry],
+        allAccountingEntries: [...prev.allAccountingEntries, newEntry],
         cuenta: prev.cuenta + delta,
       };
       // Mark fixed expense as paid

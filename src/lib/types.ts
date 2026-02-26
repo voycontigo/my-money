@@ -42,6 +42,7 @@ export interface FinanceState {
   otrasPagas: number;
   fixedExpenses: FixedExpense[];
   accountingEntries: AccountingEntry[];
+  allAccountingEntries: AccountingEntry[];
   monthHistory: MonthRecord[];
   previousPeriodTotal: number;
   currentMonth: string;
@@ -59,6 +60,7 @@ export const defaultState: FinanceState = {
   otrasPagas: 0,
   fixedExpenses: [],
   accountingEntries: [],
+  allAccountingEntries: [],
   monthHistory: [],
   previousPeriodTotal: 0,
   currentMonth: new Date().toISOString().slice(0, 7),
