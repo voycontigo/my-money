@@ -21,6 +21,7 @@ export function AccountingDialog({ open, onOpenChange, total, entries, fixedExpe
   const [amount, setAmount] = useState('');
   const [isIncome, setIsIncome] = useState(false);
   const [isFixed, setIsFixed] = useState(false);
+  const [isEfectivo, setIsEfectivo] = useState(false);
   const [fixedId, setFixedId] = useState('');
 
   const handleAdd = () => {
@@ -33,11 +34,13 @@ export function AccountingDialog({ open, onOpenChange, total, entries, fixedExpe
       isIncome,
       isFixedExpense: isFixed,
       fixedExpenseId: isFixed ? fixedId || undefined : undefined,
+      isEfectivo,
     });
     setConcept('');
     setAmount('');
     setIsIncome(false);
     setIsFixed(false);
+    setIsEfectivo(false);
     setFixedId('');
   };
 
@@ -77,6 +80,10 @@ export function AccountingDialog({ open, onOpenChange, total, entries, fixedExpe
                 <Checkbox checked={isIncome} onCheckedChange={(v) => setIsIncome(!!v)} />
                 <ArrowUp className="w-3 h-3 text-positive" />
                 Es ingreso
+              </label>
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <Checkbox checked={isEfectivo} onCheckedChange={(v) => setIsEfectivo(!!v)} />
+                💵 Efectivo
               </label>
               <label className="flex items-center gap-2 text-sm cursor-pointer">
                 <Checkbox checked={isFixed} onCheckedChange={(v) => setIsFixed(!!v)} />
