@@ -15,6 +15,7 @@ export interface AccountingEntry {
   isIncome: boolean;
   isFixedExpense: boolean;
   fixedExpenseId?: string;
+  isEfectivo: boolean;
   date: string;
 }
 

@@ -77,16 +77,17 @@ export function useFinanceStore() {
     };
     setState(prev => {
       const delta = entry.isIncome ? entry.amount : -entry.amount;
+      const field = entry.isEfectivo ? 'efectivo' : 'cuenta';
       const newState = {
         ...prev,
         accountingEntries: [...prev.accountingEntries, newEntry],
         allAccountingEntries: [...prev.allAccountingEntries, newEntry],
-        cuenta: prev.cuenta + delta,
+        [field]: (prev[field] as number) + delta,
       };
-      // Mark fixed expense as paid
+      // Mark fixed expense as paid and update its amount with the real value
       if (entry.isFixedExpense && entry.fixedExpenseId) {
         newState.fixedExpenses = prev.fixedExpenses.map(fe =>
-          fe.id === entry.fixedExpenseId ? { ...fe, paidThisPeriod: true } : fe
+          fe.id === entry.fixedExpenseId ? { ...fe, paidThisPeriod: true, amount: entry.amount } : fe
         );
       }
       return newState;
@@ -98,10 +99,11 @@ export function useFinanceStore() {
       const entry = prev.accountingEntries.find(e => e.id === id);
       if (!entry) return prev;
       const delta = entry.isIncome ? -entry.amount : entry.amount;
+      const field = entry.isEfectivo ? 'efectivo' : 'cuenta';
       return {
         ...prev,
         accountingEntries: prev.accountingEntries.filter(e => e.id !== id),
-        cuenta: prev.cuenta + delta,
+        [field]: (prev[field] as number) + delta,
       };
     });
   }, []);
