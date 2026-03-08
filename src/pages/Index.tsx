@@ -65,13 +65,25 @@ const Index = () => {
             <h1 className="text-xl font-display font-bold tracking-tight">MisCuentas</h1>
             <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">{monthName}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap justify-end">
+            <Button variant="outline" size="sm" onClick={copyInviteCode} title="Copiar código de invitación">
+              <Copy className="w-4 h-4 mr-1" /> Invitar
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>
               <History className="w-4 h-4 mr-1" /> Historial
             </Button>
             <Button variant="outline" size="sm" onClick={() => setNewMonthConfirm(true)}>
               <CalendarPlus className="w-4 h-4 mr-1" /> Nuevo mes
             </Button>
+            <Button size="sm" onClick={() => setAccountingOpen(true)}>
+              <Calculator className="w-4 h-4 mr-1" /> Hacer cuentas
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()} title="Cerrar sesión">
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
             <Button size="sm" onClick={() => setAccountingOpen(true)}>
               <Calculator className="w-4 h-4 mr-1" /> Hacer cuentas
             </Button>
