@@ -11,6 +11,12 @@ import { ExpenseHistoryDialog } from '@/components/ExpenseHistoryDialog';
 import { MonthlyChart } from '@/components/MonthlyChart';
 import { Button } from '@/components/ui/button';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
