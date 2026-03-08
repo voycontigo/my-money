@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useFinanceStore } from '@/hooks/useFinanceStore';
+import { supabase } from '@/integrations/supabase/client';
 import { StatCard } from '@/components/StatCard';
 import { BebisDialog } from '@/components/BebisDialog';
 import { AccountingDialog } from '@/components/AccountingDialog';
@@ -21,8 +22,9 @@ import {
 } from '@/components/ui/alert-dialog';
 import {
   Wallet, Landmark, Baby, TrendingUp, TrendingDown, Receipt,
-  Clock, User, Calculator, CalendarPlus, Settings, Plus, History
+  Clock, User, Calculator, CalendarPlus, Plus, History, LogOut, Copy
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const Index = () => {
   const store = useFinanceStore();
