@@ -54,7 +54,7 @@ export function useFinanceStore() {
   const updateState = useCallback((updater: (prev: FinanceState) => FinanceState) => {
     setState(prev => {
       const next = updater(prev);
-      saveToDb(next);
+      queueMicrotask(() => saveToDb(next));
       return next;
     });
   }, [saveToDb]);
