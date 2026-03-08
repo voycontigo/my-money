@@ -14,6 +14,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -93,6 +94,7 @@ const Index = () => {
                 <DropdownMenuItem onClick={copyInviteCode} className="cursor-pointer">
                   <Copy className="w-4 h-4 mr-2" /> Invitar
                 </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-border" />
                 <DropdownMenuItem onClick={() => supabase.auth.signOut()} className="cursor-pointer text-destructive focus:text-destructive">
                   <LogOut className="w-4 h-4 mr-2" /> Cerrar sesión
                 </DropdownMenuItem>
