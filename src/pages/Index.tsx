@@ -76,19 +76,28 @@ const Index = () => {
               <LogOut className="w-4 h-4" />
             </Button>
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
-            <Button size="sm" onClick={() => setAccountingOpen(true)} className="shrink-0">
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setAccountingOpen(true)}>
               <Calculator className="w-4 h-4 mr-1.5" /> Cuentas
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => setNewMonthConfirm(true)} className="shrink-0">
+            <Button variant="secondary" size="sm" onClick={() => setNewMonthConfirm(true)}>
               <CalendarPlus className="w-4 h-4 mr-1.5" /> Nuevo ciclo
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => setHistoryOpen(true)} className="shrink-0">
-              <History className="w-4 h-4 mr-1.5" /> Historial
-            </Button>
-            <Button variant="secondary" size="sm" onClick={copyInviteCode} className="shrink-0">
-              <Copy className="w-4 h-4 mr-1.5" /> Invitar
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="secondary" size="icon" className="h-8 w-8 shrink-0">
+                  <MoreHorizontal className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="bg-card border-border">
+                <DropdownMenuItem onClick={() => setHistoryOpen(true)} className="cursor-pointer">
+                  <History className="w-4 h-4 mr-2" /> Historial
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={copyInviteCode} className="cursor-pointer">
+                  <Copy className="w-4 h-4 mr-2" /> Invitar
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
