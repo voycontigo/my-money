@@ -51,9 +51,6 @@ const Index = () => {
             <Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>
               <History className="w-4 h-4 mr-1" /> Historial
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setFixedOpen(true)}>
-              <Settings className="w-4 h-4 mr-1" /> Gastos fijos
-            </Button>
             <Button variant="outline" size="sm" onClick={() => setNewMonthConfirm(true)}>
               <CalendarPlus className="w-4 h-4 mr-1" /> Nuevo mes
             </Button>
