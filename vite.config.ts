@@ -22,8 +22,8 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       },
       manifest: {
-        name: 'MisCuentas',
-        short_name: 'MisCuentas',
+        name: 'My Money',
+        short_name: 'My Money',
         description: 'Control de gastos mensuales',
         theme_color: '#111827',
         background_color: '#111827',
