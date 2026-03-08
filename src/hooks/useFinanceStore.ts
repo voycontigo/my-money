@@ -45,7 +45,7 @@ export function useFinanceStore() {
     saveTimeout.current = setTimeout(async () => {
       await supabase
         .from('households')
-        .update({ finance_data: newState as unknown as Record<string, unknown> })
+        .update({ finance_data: newState as unknown as Json })
         .eq('id', householdId);
     }, 500);
   }, [householdId]);
