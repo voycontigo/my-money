@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { FinanceState, defaultState, FixedExpense, AccountingEntry, BebisEntry } from '@/lib/types';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 
 export function useFinanceStore() {
   const [state, setState] = useState<FinanceState>(defaultState);
