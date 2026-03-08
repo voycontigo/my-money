@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useFinanceStore } from '@/hooks/useFinanceStore';
+import { supabase } from '@/integrations/supabase/client';
 import { StatCard } from '@/components/StatCard';
 import { BebisDialog } from '@/components/BebisDialog';
 import { AccountingDialog } from '@/components/AccountingDialog';
@@ -21,11 +22,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import {
   Wallet, Landmark, Baby, TrendingUp, TrendingDown, Receipt,
-  Clock, User, Calculator, CalendarPlus, Settings, Plus, History
+  Clock, User, Calculator, CalendarPlus, Plus, History, LogOut, Copy
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const Index = () => {
   const store = useFinanceStore();
+  const { toast } = useToast();
   const [bebisOpen, setBebisOpen] = useState(false);
   const [accountingOpen, setAccountingOpen] = useState(false);
   const [fixedOpen, setFixedOpen] = useState(false);
@@ -36,7 +39,22 @@ const Index = () => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [newMonthConfirm, setNewMonthConfirm] = useState(false);
 
+  if (store.loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">Cargando datos...</div>
+      </div>
+    );
+  }
+
   const monthName = new Date(store.state.currentMonth + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+  const copyInviteCode = () => {
+    if (store.householdId) {
+      navigator.clipboard.writeText(store.householdId);
+      toast({ title: 'Código copiado', description: 'Compártelo con tu pareja para que se registre con este código.' });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -47,12 +65,12 @@ const Index = () => {
             <h1 className="text-xl font-display font-bold tracking-tight">MisCuentas</h1>
             <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">{monthName}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap justify-end">
+            <Button variant="outline" size="sm" onClick={copyInviteCode} title="Copiar código de invitación">
+              <Copy className="w-4 h-4 mr-1" /> Invitar
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>
               <History className="w-4 h-4 mr-1" /> Historial
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setFixedOpen(true)}>
-              <Settings className="w-4 h-4 mr-1" /> Gastos fijos
             </Button>
             <Button variant="outline" size="sm" onClick={() => setNewMonthConfirm(true)}>
               <CalendarPlus className="w-4 h-4 mr-1" /> Nuevo mes
@@ -60,9 +78,14 @@ const Index = () => {
             <Button size="sm" onClick={() => setAccountingOpen(true)}>
               <Calculator className="w-4 h-4 mr-1" /> Hacer cuentas
             </Button>
+            <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()} title="Cerrar sesión">
+              <LogOut className="w-4 h-4" />
+            </Button>
           </div>
         </div>
       </header>
+
+
 
       <main className="max-w-4xl mx-auto px-4 py-6 sm:px-6 space-y-6">
         {/* Primary stats */}

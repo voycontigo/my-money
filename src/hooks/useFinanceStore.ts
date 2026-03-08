@@ -1,30 +1,67 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { FinanceState, defaultState, FixedExpense, AccountingEntry, BebisEntry } from '@/lib/types';
-
-const STORAGE_KEY = 'finance-app-data';
-
-function loadState(): FinanceState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...defaultState, ...JSON.parse(raw) };
-  } catch {}
-  return { ...defaultState };
-}
-
-function saveState(state: FinanceState) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
+import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 
 export function useFinanceStore() {
-  const [state, setState] = useState<FinanceState>(loadState);
+  const [state, setState] = useState<FinanceState>(defaultState);
+  const [householdId, setHouseholdId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Load data from Supabase
   useEffect(() => {
-    saveState(state);
-  }, [state]);
+    const load = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { setLoading(false); return; }
+
+      const { data: membership } = await supabase
+        .from('household_members')
+        .select('household_id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .single();
+
+      if (!membership) { setLoading(false); return; }
+      setHouseholdId(membership.household_id);
+
+      const { data: household } = await supabase
+        .from('households')
+        .select('finance_data')
+        .eq('id', membership.household_id)
+        .single();
+
+      if (household?.finance_data && typeof household.finance_data === 'object') {
+        setState({ ...defaultState, ...(household.finance_data as Record<string, unknown>) } as FinanceState);
+      }
+      setLoading(false);
+    };
+    load();
+  }, []);
+
+  // Save to Supabase (debounced)
+  const saveToDb = useCallback((newState: FinanceState) => {
+    if (!householdId) return;
+    if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    saveTimeout.current = setTimeout(async () => {
+      await supabase
+        .from('households')
+        .update({ finance_data: newState as unknown as Json })
+        .eq('id', householdId);
+    }, 500);
+  }, [householdId]);
+
+  const updateState = useCallback((updater: (prev: FinanceState) => FinanceState) => {
+    setState(prev => {
+      const next = updater(prev);
+      saveToDb(next);
+      return next;
+    });
+  }, [saveToDb]);
 
   const update = useCallback((partial: Partial<FinanceState>) => {
-    setState(prev => ({ ...prev, ...partial }));
-  }, []);
+    updateState(prev => ({ ...prev, ...partial }));
+  }, [updateState]);
 
   const total = state.efectivo + state.cuenta;
 
@@ -43,39 +80,36 @@ export function useFinanceStore() {
     .reduce((sum, fe) => sum + fe.amount, 0);
 
   const ahorroMensual = total - state.previousPeriodTotal;
-
   const ingresoMensual = state.salario1 + state.salario2 + state.otrasPagas;
 
-  // Fixed expenses
   const addFixedExpense = useCallback((fe: Omit<FixedExpense, 'id' | 'paidThisPeriod'>) => {
-    setState(prev => ({
+    updateState(prev => ({
       ...prev,
       fixedExpenses: [...prev.fixedExpenses, { ...fe, id: crypto.randomUUID(), paidThisPeriod: false }],
     }));
-  }, []);
+  }, [updateState]);
 
   const removeFixedExpense = useCallback((id: string) => {
-    setState(prev => ({
+    updateState(prev => ({
       ...prev,
       fixedExpenses: prev.fixedExpenses.filter(fe => fe.id !== id),
     }));
-  }, []);
+  }, [updateState]);
 
   const updateFixedExpense = useCallback((id: string, updates: Partial<FixedExpense>) => {
-    setState(prev => ({
+    updateState(prev => ({
       ...prev,
       fixedExpenses: prev.fixedExpenses.map(fe => fe.id === id ? { ...fe, ...updates } : fe),
     }));
-  }, []);
+  }, [updateState]);
 
-  // Accounting
   const addAccountingEntry = useCallback((entry: Omit<AccountingEntry, 'id' | 'date'>) => {
     const newEntry: AccountingEntry = {
       ...entry,
       id: crypto.randomUUID(),
       date: new Date().toISOString(),
     };
-    setState(prev => {
+    updateState(prev => {
       const delta = entry.isIncome ? entry.amount : -entry.amount;
       const field = entry.isEfectivo ? 'efectivo' : 'cuenta';
       const newState = {
@@ -84,7 +118,6 @@ export function useFinanceStore() {
         allAccountingEntries: [...prev.allAccountingEntries, newEntry],
         [field]: (prev[field] as number) + delta,
       };
-      // Mark fixed expense as paid and update its amount with the real value
       if (entry.isFixedExpense && entry.fixedExpenseId) {
         newState.fixedExpenses = prev.fixedExpenses.map(fe =>
           fe.id === entry.fixedExpenseId ? { ...fe, paidThisPeriod: true, amount: entry.amount } : fe
@@ -92,10 +125,10 @@ export function useFinanceStore() {
       }
       return newState;
     });
-  }, []);
+  }, [updateState]);
 
   const removeAccountingEntry = useCallback((id: string) => {
-    setState(prev => {
+    updateState(prev => {
       const entry = prev.accountingEntries.find(e => e.id === id);
       if (!entry) return prev;
       const delta = entry.isIncome ? -entry.amount : entry.amount;
@@ -106,29 +139,26 @@ export function useFinanceStore() {
         [field]: (prev[field] as number) + delta,
       };
     });
-  }, []);
+  }, [updateState]);
 
-  // Bebis
   const addBebisEntry = useCallback((entry: Omit<BebisEntry, 'id' | 'date'>) => {
-    setState(prev => ({
+    updateState(prev => ({
       ...prev,
       bebisEntries: [...prev.bebisEntries, { ...entry, id: crypto.randomUUID(), date: new Date().toISOString() }],
       bebis: prev.bebis - entry.amount,
     }));
-  }, []);
+  }, [updateState]);
 
-  // Tono
   const addTonoAmount = useCallback((amount: number) => {
-    setState(prev => ({ ...prev, tono: prev.tono + amount }));
-  }, []);
+    updateState(prev => ({ ...prev, tono: prev.tono + amount }));
+  }, [updateState]);
 
   const setTono = useCallback((value: number) => {
-    setState(prev => ({ ...prev, tono: value }));
-  }, []);
+    updateState(prev => ({ ...prev, tono: value }));
+  }, [updateState]);
 
-  // New month
   const newMonth = useCallback(() => {
-    setState(prev => {
+    updateState(prev => {
       const currentTotal = prev.efectivo + prev.cuenta;
       const newHistory = [...prev.monthHistory, { month: prev.currentMonth, endTotal: currentTotal }];
       const now = new Date();
@@ -142,15 +172,16 @@ export function useFinanceStore() {
         fixedExpenses: prev.fixedExpenses.map(fe => ({ ...fe, paidThisPeriod: false })),
       };
     });
-  }, []);
+  }, [updateState]);
 
-  // Bebis edit
   const setBebis = useCallback((value: number) => {
-    setState(prev => ({ ...prev, bebis: value }));
-  }, []);
+    updateState(prev => ({ ...prev, bebis: value }));
+  }, [updateState]);
 
   return {
     state,
+    loading,
+    householdId,
     update,
     total,
     gastosMensuales,
