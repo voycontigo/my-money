@@ -84,12 +84,8 @@ const Index = () => {
           </div>
         </div>
       </header>
-            <Button size="sm" onClick={() => setAccountingOpen(true)}>
-              <Calculator className="w-4 h-4 mr-1" /> Hacer cuentas
-            </Button>
-          </div>
-        </div>
-      </header>
+
+
 
       <main className="max-w-4xl mx-auto px-4 py-6 sm:px-6 space-y-6">
         {/* Primary stats */}
