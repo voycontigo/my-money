@@ -243,7 +243,7 @@ const Index = () => {
       <AlertDialog open={newMonthConfirm} onOpenChange={setNewMonthConfirm}>
         <AlertDialogContent className="bg-card border-border">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">¿Iniciar nuevo mes?</AlertDialogTitle>
+            <AlertDialogTitle className="font-display">¿Iniciar nuevo ciclo?</AlertDialogTitle>
             <AlertDialogDescription>
               Se guardará el total actual en el historial, se resetearán los movimientos y los gastos fijos volverán a "pendiente".
             </AlertDialogDescription>
