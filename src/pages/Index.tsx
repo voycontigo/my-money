@@ -67,14 +67,11 @@ const Index = () => {
       {/* Header */}
       <header className="border-b border-border px-4 py-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl font-display font-bold tracking-tight">MisCuentas</h1>
               <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">{monthName}</p>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => supabase.auth.signOut()} title="Cerrar sesión" className="text-muted-foreground hover:text-foreground">
-              <LogOut className="w-4 h-4" />
-            </Button>
           </div>
           <div className="flex items-center gap-2">
             <Button size="sm" onClick={() => setAccountingOpen(true)}>
