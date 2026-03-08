@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import {
   Wallet, Landmark, Baby, TrendingUp, TrendingDown, Receipt,
-  Clock, User, Calculator, CalendarPlus, Plus, History, LogOut, Copy
+  Clock, User, Calculator, CalendarPlus, Plus, History, LogOut, Copy, MoreHorizontal
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
