@@ -28,6 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const Index = () => {
   const store = useFinanceStore();
+  const { toast } = useToast();
   const [bebisOpen, setBebisOpen] = useState(false);
   const [accountingOpen, setAccountingOpen] = useState(false);
   const [fixedOpen, setFixedOpen] = useState(false);
@@ -38,7 +39,22 @@ const Index = () => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [newMonthConfirm, setNewMonthConfirm] = useState(false);
 
+  if (store.loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">Cargando datos...</div>
+      </div>
+    );
+  }
+
   const monthName = new Date(store.state.currentMonth + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+  const copyInviteCode = () => {
+    if (store.householdId) {
+      navigator.clipboard.writeText(store.householdId);
+      toast({ title: 'Código copiado', description: 'Compártelo con tu pareja para que se registre con este código.' });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
