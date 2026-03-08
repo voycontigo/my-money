@@ -59,27 +59,29 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b border-border px-4 py-5 sm:px-6">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-display font-bold tracking-tight">MisCuentas</h1>
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">{monthName}</p>
-          </div>
-          <div className="flex gap-2 flex-wrap justify-end">
-            <Button variant="outline" size="sm" onClick={copyInviteCode} title="Copiar código de invitación">
-              <Copy className="w-4 h-4 mr-1" /> Invitar
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>
-              <History className="w-4 h-4 mr-1" /> Historial
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setNewMonthConfirm(true)}>
-              <CalendarPlus className="w-4 h-4 mr-1" /> Nuevo mes
-            </Button>
-            <Button size="sm" onClick={() => setAccountingOpen(true)}>
-              <Calculator className="w-4 h-4 mr-1" /> Hacer cuentas
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()} title="Cerrar sesión">
+      <header className="border-b border-border px-4 py-4 sm:px-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h1 className="text-xl font-display font-bold tracking-tight">MisCuentas</h1>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">{monthName}</p>
+            </div>
+            <Button variant="ghost" size="icon" onClick={() => supabase.auth.signOut()} title="Cerrar sesión" className="text-muted-foreground hover:text-foreground">
               <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+            <Button size="sm" onClick={() => setAccountingOpen(true)} className="shrink-0">
+              <Calculator className="w-4 h-4 mr-1.5" /> Cuentas
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setNewMonthConfirm(true)} className="shrink-0">
+              <CalendarPlus className="w-4 h-4 mr-1.5" /> Nuevo ciclo
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setHistoryOpen(true)} className="shrink-0">
+              <History className="w-4 h-4 mr-1.5" /> Historial
+            </Button>
+            <Button variant="secondary" size="sm" onClick={copyInviteCode} className="shrink-0">
+              <Copy className="w-4 h-4 mr-1.5" /> Invitar
             </Button>
           </div>
         </div>
