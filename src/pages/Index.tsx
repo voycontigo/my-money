@@ -8,6 +8,7 @@ import { FixedExpensesDialog } from '@/components/FixedExpensesDialog';
 import { IncomeDialog } from '@/components/IncomeDialog';
 import { EditValueDialog } from '@/components/EditValueDialog';
 import { ExpenseHistoryDialog } from '@/components/ExpenseHistoryDialog';
+import { InitialSetupDialog } from '@/components/InitialSetupDialog';
 import { MonthlyChart } from '@/components/MonthlyChart';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +30,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import {
   Wallet, Landmark, Baby, TrendingUp, TrendingDown, Receipt,
-  Clock, User, Calculator, CalendarPlus, Plus, History, LogOut, Copy, MoreHorizontal
+  Clock, User, Calculator, CalendarPlus, Plus, History, LogOut, Copy, MoreHorizontal, Settings2
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -45,6 +46,7 @@ const Index = () => {
   const [editTono, setEditTono] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [newMonthConfirm, setNewMonthConfirm] = useState(false);
+  const [initialSetupOpen, setInitialSetupOpen] = useState(false);
 
   if (store.loading) {
     return (
@@ -90,6 +92,9 @@ const Index = () => {
               <DropdownMenuContent align="end" className="bg-card border-border">
                 <DropdownMenuItem onClick={() => setHistoryOpen(true)} className="cursor-pointer">
                   <History className="w-4 h-4 mr-2" /> Historial
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setInitialSetupOpen(true)} className="cursor-pointer">
+                  <Settings2 className="w-4 h-4 mr-2" /> Situación inicial
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={copyInviteCode} className="cursor-pointer">
                   <Copy className="w-4 h-4 mr-2" /> Invitar
@@ -256,6 +261,12 @@ const Index = () => {
         open={historyOpen}
         onOpenChange={setHistoryOpen}
         entries={store.state.allAccountingEntries}
+      />
+      <InitialSetupDialog
+        open={initialSetupOpen}
+        onOpenChange={setInitialSetupOpen}
+        state={store.state}
+        onSave={(values) => store.update(values)}
       />
       <AlertDialog open={newMonthConfirm} onOpenChange={setNewMonthConfirm}>
         <AlertDialogContent className="bg-card border-border">
