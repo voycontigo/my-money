@@ -208,6 +208,8 @@ export function useFinanceStore() {
     state,
     loading,
     householdId,
+    flushSave,
+
     update,
     total,
     gastosMensuales,
