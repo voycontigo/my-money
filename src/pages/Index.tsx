@@ -266,7 +266,10 @@ const Index = () => {
         open={initialSetupOpen}
         onOpenChange={setInitialSetupOpen}
         state={store.state}
-        onSave={(values) => store.update(values)}
+        onSave={(values) => {
+          store.update(values, true);
+          toast({ title: 'Situación inicial guardada', description: 'Se cargará automáticamente la próxima vez que abras la app.' });
+        }}
       />
       <AlertDialog open={newMonthConfirm} onOpenChange={setNewMonthConfirm}>
         <AlertDialogContent className="bg-card border-border">
