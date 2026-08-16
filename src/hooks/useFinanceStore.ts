@@ -39,29 +39,55 @@ export function useFinanceStore() {
     load();
   }, []);
 
-  // Save to Supabase (debounced)
-  const saveToDb = useCallback((newState: FinanceState) => {
-    if (!householdId) return;
-    if (saveTimeout.current) clearTimeout(saveTimeout.current);
-    saveTimeout.current = setTimeout(async () => {
-      await supabase
-        .from('households')
-        .update({ finance_data: newState as unknown as Json })
-        .eq('id', householdId);
-    }, 500);
-  }, [householdId]);
+  // Save to Supabase (debounced) — keeps latest state pending in case of unmount/close
+  const pendingState = useRef<FinanceState | null>(null);
+  const householdIdRef = useRef<string | null>(null);
+  useEffect(() => { householdIdRef.current = householdId; }, [householdId]);
 
-  const updateState = useCallback((updater: (prev: FinanceState) => FinanceState) => {
+  const flushSave = useCallback(async () => {
+    const id = householdIdRef.current;
+    const data = pendingState.current;
+    if (!id || !data) return;
+    pendingState.current = null;
+    if (saveTimeout.current) { clearTimeout(saveTimeout.current); saveTimeout.current = null; }
+    await supabase
+      .from('households')
+      .update({ finance_data: data as unknown as Json })
+      .eq('id', id);
+  }, []);
+
+  const saveToDb = useCallback((newState: FinanceState, immediate = false) => {
+    pendingState.current = newState;
+    if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    if (immediate) { void flushSave(); return; }
+    saveTimeout.current = setTimeout(() => { void flushSave(); }, 500);
+  }, [flushSave]);
+
+  // Flush pending writes when the app is hidden or closed (mobile/PWA safety)
+  useEffect(() => {
+    const handler = () => { void flushSave(); };
+    window.addEventListener('pagehide', handler);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') handler();
+    });
+    return () => {
+      window.removeEventListener('pagehide', handler);
+      void flushSave();
+    };
+  }, [flushSave]);
+
+  const updateState = useCallback((updater: (prev: FinanceState) => FinanceState, immediate = false) => {
     setState(prev => {
       const next = updater(prev);
-      queueMicrotask(() => saveToDb(next));
+      queueMicrotask(() => saveToDb(next, immediate));
       return next;
     });
   }, [saveToDb]);
 
-  const update = useCallback((partial: Partial<FinanceState>) => {
-    updateState(prev => ({ ...prev, ...partial }));
+  const update = useCallback((partial: Partial<FinanceState>, immediate = false) => {
+    updateState(prev => ({ ...prev, ...partial }), immediate);
   }, [updateState]);
+
 
   const total = state.efectivo + state.cuenta;
 
