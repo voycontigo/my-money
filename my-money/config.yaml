@@ -1,5 +1,5 @@
 name: My Money
-version: "1.0.0"
+version: "1.0.2"
 slug: my_money
 description: Gestor personal de flujo de caja con base de datos en tu Postgres
 url: https://github.com/voycontigo/my-money
