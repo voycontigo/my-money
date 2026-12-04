@@ -1,0 +1,35 @@
+name: My Money
+version: "1.0.0"
+slug: my_money
+description: Gestor personal de flujo de caja con base de datos en tu Postgres
+url: https://github.com/voycontigo/my-money
+arch:
+  - amd64
+  - aarch64
+image: ghcr.io/voycontigo/my-money-addon-{arch}
+init: false
+startup: application
+boot: auto
+ports:
+  3000/tcp: 3000
+ports_description:
+  3000/tcp: Web y API de My Money
+webui: http://[HOST]:[PORT:3000]
+options:
+  db_host: ""
+  db_port: 5432
+  db_name: my_money
+  db_user: ""
+  db_password: ""
+  db_ssl: false
+  allow_registration: false
+  jwt_secret: ""
+schema:
+  db_host: str
+  db_port: port
+  db_name: str
+  db_user: str
+  db_password: password
+  db_ssl: bool
+  allow_registration: bool
+  jwt_secret: password?

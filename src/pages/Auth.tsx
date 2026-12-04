@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { auth, needsServerUrl, getServerUrl, setServerUrl } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -16,15 +16,13 @@ export default function Auth() {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  // Redirect if already logged in
+  const [serverUrl, setServerUrlState] = useState(getServerUrl());
+  const native = needsServerUrl();
+
+  // Redirige si ya hay sesión
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) navigate('/', { replace: true });
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) navigate('/', { replace: true });
-    });
-    return () => subscription.unsubscribe();
+    if (auth.getSession()) navigate('/', { replace: true });
+    return auth.onChange(session => { if (session) navigate('/', { replace: true }); });
   }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,46 +30,14 @@ export default function Auth() {
     setLoading(true);
 
     try {
+      if (native) {
+        if (!serverUrl.trim()) throw new Error('Indica la dirección del servidor');
+        setServerUrl(serverUrl);
+      }
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        await auth.signIn(email, password);
       } else {
-        const { data, error } = await supabase.auth.signUp({ email, password });
-        if (error) throw error;
-
-        // If user provided an invite code (household ID), join that household instead
-        if (inviteCode.trim() && data.user) {
-          const { error: joinError } = await supabase
-            .from('household_members')
-            .insert({ household_id: inviteCode.trim(), user_id: data.user.id, role: 'member' });
-          
-          if (joinError) {
-            toast({
-              title: 'Código de invitación no válido',
-              description: 'Se ha creado un hogar nuevo para ti.',
-              variant: 'destructive',
-            });
-          } else {
-            // Delete the auto-created household
-            const { data: autoHousehold } = await supabase
-              .from('household_members')
-              .select('household_id')
-              .eq('user_id', data.user.id)
-              .neq('household_id', inviteCode.trim());
-            
-            if (autoHousehold && autoHousehold.length > 0) {
-              await supabase
-                .from('households')
-                .delete()
-                .eq('id', autoHousehold[0].household_id);
-            }
-          }
-        }
-
-        toast({
-          title: 'Cuenta creada',
-          description: 'Revisa tu email para confirmar la cuenta.',
-        });
+        await auth.signUp(email, password, inviteCode.trim() || undefined);
       }
     } catch (error: any) {
       toast({
@@ -88,13 +54,24 @@ export default function Auth() {
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <h1 className="text-3xl font-display font-bold tracking-tight">MisCuentas</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight">My Money</h1>
           <p className="text-sm text-muted-foreground mt-2">
             {isLogin ? 'Inicia sesión para continuar' : 'Crea una cuenta nueva'}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {native && (
+            <Input
+              type="text"
+              inputMode="url"
+              placeholder="Servidor (ej. http://192.168.1.10:3000)"
+              value={serverUrl}
+              onChange={e => setServerUrlState(e.target.value)}
+              required
+              className="bg-card border-border"
+            />
+          )}
           <Input
             type="email"
             placeholder="Email"

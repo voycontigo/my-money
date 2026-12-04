@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { FinanceState, defaultState, FixedExpense, AccountingEntry, BebisEntry } from '@/lib/types';
-import { supabase } from '@/integrations/supabase/client';
-import type { Json } from '@/integrations/supabase/types';
+import { auth, financeApi } from '@/lib/api';
 
 export function useFinanceStore() {
   const [state, setState] = useState<FinanceState>(defaultState);
@@ -9,37 +8,26 @@ export function useFinanceStore() {
   const [loading, setLoading] = useState(true);
   const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Load data from Supabase
+  // Carga los datos desde la API
   useEffect(() => {
     const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setLoading(false); return; }
-
-      const { data: membership } = await supabase
-        .from('household_members')
-        .select('household_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .single();
-
-      if (!membership) { setLoading(false); return; }
-      setHouseholdId(membership.household_id);
-
-      const { data: household } = await supabase
-        .from('households')
-        .select('finance_data')
-        .eq('id', membership.household_id)
-        .single();
-
-      if (household?.finance_data && typeof household.finance_data === 'object') {
-        setState({ ...defaultState, ...(household.finance_data as Record<string, unknown>) } as FinanceState);
+      const session = auth.getSession();
+      if (!session) { setLoading(false); return; }
+      setHouseholdId(session.householdId);
+      try {
+        const { finance_data } = await financeApi.load();
+        if (finance_data && typeof finance_data === 'object') {
+          setState({ ...defaultState, ...(finance_data as Record<string, unknown>) } as FinanceState);
+        }
+      } catch (e) {
+        console.error(e);
       }
       setLoading(false);
     };
     load();
   }, []);
 
-  // Save to Supabase (debounced) — keeps latest state pending in case of unmount/close
+  // Guardado en la API (debounced) — keeps latest state pending in case of unmount/close
   const pendingState = useRef<FinanceState | null>(null);
   const householdIdRef = useRef<string | null>(null);
   useEffect(() => { householdIdRef.current = householdId; }, [householdId]);
@@ -50,10 +38,12 @@ export function useFinanceStore() {
     if (!id || !data) return;
     pendingState.current = null;
     if (saveTimeout.current) { clearTimeout(saveTimeout.current); saveTimeout.current = null; }
-    await supabase
-      .from('households')
-      .update({ finance_data: data as unknown as Json })
-      .eq('id', id);
+    try {
+      await financeApi.save(data, true);
+    } catch (e) {
+      console.error(e);
+      pendingState.current = pendingState.current ?? data; // reintentar en el próximo guardado
+    }
   }, []);
 
   const saveToDb = useCallback((newState: FinanceState, immediate = false) => {
